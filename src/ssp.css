@@ -234,7 +234,7 @@ button {
 }
 button:disabled {
   color: black;
-  background-color: rgb(136, 204, 255, 20%);
+  background-color: rgb(136, 204, 255, 40%);
   cursor: defaut;
 }
 button:enabled {
