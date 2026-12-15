@@ -392,8 +392,8 @@ let SitePasswordWeb = ((function (self) {
             sectionClick("superpw");
         }
     
-        $domainname.onblur = async function () {
-            const domainname = parseDomain(normalize($domainname.value));
+        $domainname.onblur = async function (e) {
+            const domainname = parseDomain(e, normalize($domainname.value));
             get("bkmkcheck").style.display = "none";
             $domainname.value = domainname;
             SitePassword.domainname = domainname;
@@ -402,9 +402,10 @@ let SitePasswordWeb = ((function (self) {
             await updateSettings(settings);
             if (resolvers.domainnameblurResolver) resolvers.domainnameblurResolver();
         }
-        $domainname.onpaste = function () {
+        $domainname.onpaste = function (e) {
             $domainnamemenuforget.style.opacity = "1";
             setTimeout(async () => {
+                $domainname.value = parseDomain(e, normalize($domainname.value));
                 if ($domainname.value) {
                     enableBookmark();
                     $bookmark.focus();  // NOTE: this causes `onblur` on $domainname
@@ -452,7 +453,7 @@ let SitePasswordWeb = ((function (self) {
             helpAllOff();
             sectionClick("domainname");
         }
-        function parseDomain(url) {
+        function parseDomain(e, url) {
             const protocol = url.split(":")[0].toLowerCase(); 
             const split = url.split("/");
             let domain = (split.length > 1 ? split[2] : split[0]);
@@ -460,10 +461,8 @@ let SitePasswordWeb = ((function (self) {
             if (domain && !isValidDomain(normalize(domain))) {
                 alert("Invalid domain.  Try again.");
                 domain = "";
-            } else if (domain && protocol !== "https") {
-                httpWarningOn();
-            } else {
-                httpWarningOff();
+            } else if (domain && protocol !== "https" && e.type === "paste") {
+                httpWarningOn(); console.log("httpWarningOn");
             }
             return domain;
         }
@@ -772,9 +771,9 @@ let SitePasswordWeb = ((function (self) {
             alert("You can only paste the URL here.");
             e.preventDefault();
         }
-        $bkmkDomain.onpaste = function () {
+        $bkmkDomain.onpaste = function (e) {
             setTimeout(() => {
-                let testDomain = parseDomain(normalize($bkmkDomain.value));
+                let testDomain = parseDomain(e, normalize($bkmkDomain.value));
                 if (!testDomain) {
                     $bkmkDomain.value = "";
                     return;
