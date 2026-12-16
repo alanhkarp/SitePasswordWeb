@@ -407,16 +407,12 @@ let SitePasswordWeb = ((function (self) {
             setTimeout(async () => {
                 $domainname.value = parseDomain(e, normalize($domainname.value));
                 if ($domainname.value) {
-                    enableBookmark();
                     $bookmark.focus();  // NOTE: this causes `onblur` on $domainname
                     if (resolvers.domainnamepasteResolver) resolvers.domainnamepasteResolver();
                 } else {
                     await Promise.resolve(); // To match the await in the other branch
                 }
             }, 0);
-        }
-        $domainname.onkeyup = function () {
-            enableBookmark();
         }
         get("domainnamemenu").onmouseleave = function (e) {
             menuOff("domainname", e);
@@ -481,12 +477,19 @@ let SitePasswordWeb = ((function (self) {
             await generatePassword();
         }
 
-        $bookmark.onpaste = function () {
-            // The paste result isn't available until the next turn
-            setTimeout(async () => {
-                await self.bookmarkPaste();
-                if (resolvers.bookmarkpasteResolver) resolvers.bookmarkpasteResolver();
-            }, 0);
+        $bookmark.onbeforeinput = function (e) {
+            if (e.inputType !== "insertFromPaste") {
+                e.preventDefault();
+                alert("You can only paste the bookmark here.");
+            }
+        }
+        $bookmark.onpaste = async function (e) {
+            e.preventDefault();
+            if (e.clipboardData) {
+                $bookmark.value = e.clipboardData.getData("text");
+            }
+            await self.bookmarkPaste();
+            if (resolvers.bookmarkpasteResolver) resolvers.bookmarkpasteResolver();
         }
         self.bookmarkPaste = async function () {
             const settings = parseBookmark($bookmark.value);
@@ -531,9 +534,6 @@ let SitePasswordWeb = ((function (self) {
             // console.log("Bookmark settings:", settings);
             settings.specials = SitePassword.array2string(settings.specials);
             return settings;
-        }
-        function enableBookmark() {
-            // $bookmark.disabled = !($domainname.value);
         }
         get("bookmarkmenu").onmouseleave = function (e) {
             menuOff("bookmark", e);
@@ -789,7 +789,6 @@ let SitePasswordWeb = ((function (self) {
     
         $cancelwarning.onclick = function () {
             $domainname.value = "";
-            enableBookmark();
             SitePassword.domainname = "";
             $results.style.display = "block";  // show sitepw/remember/settings...
             const settings = SitePassword.loadSettings();
