@@ -404,15 +404,13 @@ let SitePasswordWeb = ((function (self) {
         }
         $domainname.onpaste = function (e) {
             $domainnamemenuforget.style.opacity = "1";
-            setTimeout(async () => {
-                $domainname.value = parseDomain(e, normalize($domainname.value));
-                if ($domainname.value) {
-                    $bookmark.focus();  // NOTE: this causes `onblur` on $domainname
-                    if (resolvers.domainnamepasteResolver) resolvers.domainnamepasteResolver();
-                } else {
-                    await Promise.resolve(); // To match the await in the other branch
-                }
-            }, 0);
+            e.preventDefault();
+            const pastedText = e.clipboardData ? e.clipboardData.getData("text") : $domainname.value;
+            $domainname.value = parseDomain(e, normalize(pastedText));
+            if ($domainname.value) {
+                $bookmark.focus();  // NOTE: this causes `onblur` on $domainname
+                if (resolvers.domainnamepasteResolver) resolvers.domainnamepasteResolver();
+            }
         }
         get("domainnamemenu").onmouseleave = function (e) {
             menuOff("domainname", e);
@@ -772,19 +770,20 @@ let SitePasswordWeb = ((function (self) {
             e.preventDefault();
         }
         $bkmkDomain.onpaste = function (e) {
-            setTimeout(() => {
-                let testDomain = parseDomain(e, normalize($bkmkDomain.value));
-                if (!testDomain) {
-                    $bkmkDomain.value = "";
-                    return;
-                }
-                if (testDomain === $domainname.value) {
-                    phishingWarningOff();
-                } else {
-                   phishingWarningOn($domainname.value, testDomain);
-                }                    
-                get("bkmkcheck").style.display = "none";
-            }, 0);
+            e.preventDefault();
+            const pastedText = e.clipboardData ? e.clipboardData.getData("text") : $bkmkDomain.value;
+            $bkmkDomain.value = pastedText;
+            const testDomain = parseDomain(e, normalize(pastedText));
+            if (!testDomain) {
+                $bkmkDomain.value = "";
+                return;
+            }
+            if (testDomain === $domainname.value) {
+                phishingWarningOff();
+            } else {
+                phishingWarningOn($domainname.value, testDomain);
+            }
+            get("bkmkcheck").style.display = "none";
         }
     
         $cancelwarning.onclick = function () {
