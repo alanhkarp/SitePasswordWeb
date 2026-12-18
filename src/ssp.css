@@ -235,7 +235,7 @@ button {
 button:disabled {
   color: black;
   background-color: rgb(136, 204, 255, 40%);
-  cursor: defaut;
+  cursor: default;
 }
 button:enabled {
   color: black;
@@ -263,6 +263,18 @@ input::placeholder {
 .form-row {
   display: flex;
   position: relative;
+}
+.button-tooltip {
+  display: inline-flex;
+}
+.button-tooltip > button {
+  pointer-events: none;
+}
+.button-tooltip:hover > button:enabled {
+  background-color: rgb(136, 204, 255, 80%);
+}
+.button-tooltip:active > button:enabled {
+  background-color: rgb(136, 204, 255, 100%);
 }
 .form-row input {
   flex: auto;

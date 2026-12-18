@@ -69,6 +69,7 @@ let SitePasswordWeb = ((function (self) {
         const $results = get("results");
         const $sitepw = get("sitepw");
         const $remember = get("remember");
+        const $remembertooltip = get("remembertooltip");
         const $providesitepw = get("providesitepw");
         const $code = get("code");
         const $defaultsettings = get("defaultsettings");
@@ -90,6 +91,7 @@ let SitePasswordWeb = ((function (self) {
         const $phishing = get("phishing");
         const $instructionpanel = get("instructionpanel");
         // Fill in default values in case the user has changed them
+        const oldtitle = $remembertooltip.title;
         let defaultsettings = SitePassword.getDefaultSettings();
         loadSettingControls(defaultsettings);
         updateExportButton();
@@ -856,9 +858,19 @@ let SitePasswordWeb = ((function (self) {
             phishingWarningOff();
             enableRemember();
         }
+        $remembertooltip.onclick = function (e) {
+            if (e.target === $remembertooltip && !$remember.disabled) {
+                $remember.click();
+            }
+        }
         function enableRemember() {
             $remember.disabled =
                 !($domainname.value && $sitename.value && $username.value && SitePassword.settingsModified());
+            if ($remember.disabled) {
+                $remembertooltip.title = "You must provide a domain name, site name, and username to enable the Remember button.";
+            } else {
+                $remembertooltip.title = oldtitle;
+            }
         }
         $providesitepw.onclick = async function () {
             const settings = SitePassword.settings;
